@@ -287,4 +287,9 @@ std::string default_topic() {
 
 std::string device_id() { return "vesemir_" + util::sanitized_id(effective_mac()); }
 
+std::string legacy_device_id() {
+  const std::string legacy = "vesemir_" + util::sanitized_id(reversed_factory_mac());
+  return legacy == device_id() ? "" : legacy;
+}
+
 }  // namespace app_state

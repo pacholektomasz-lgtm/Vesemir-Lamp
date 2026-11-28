@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <string>
+#include <vector>
 
 #include "app_state.h"
 #include "cJSON.h"
@@ -23,6 +24,9 @@ struct Topics {
   std::string st_power, st_color, st_brightness, st_mode, st_json;
   std::string availability;
   std::string discovery;
+  // Discovery topics of earlier firmware versions; cleared (empty retained
+  // message) on every connect so Home Assistant removes those entities.
+  std::vector<std::string> stale_discovery;
 };
 
 SemaphoreHandle_t s_mutex = nullptr;        // guards s_client / s_topics / s_discovery
@@ -46,7 +50,15 @@ Topics build_topics(const DeviceConfig& cfg) {
   t.st_mode = t.base + "/state/mode";
   t.st_json = t.base + "/state/json";
   t.availability = t.base + "/availability";
-  t.discovery = "homeassistant/light/" + app_state::device_id() + "/config";
+  // Home Assistant cannot switch an existing entity from the default to the
+  // JSON schema: it re-reads the new config with the old schema and ends up
+  // with an on/off-only light. So the JSON-schema entity gets its own object
+  // id / unique_id ("..._rgb") and the old configs are deleted.
+  const std::string id = app_state::device_id();
+  t.discovery = "homeassistant/light/" + id + "_rgb/config";
+  t.stale_discovery.push_back("homeassistant/light/" + id + "/config");  // ESP-IDF fw <= 14:54
+  const std::string legacy = app_state::legacy_device_id();             // Arduino firmware
+  if (!legacy.empty()) t.stale_discovery.push_back("homeassistant/light/" + legacy + "/config");
   return t;
 }
 
@@ -69,7 +81,7 @@ std::string build_discovery(const Topics& t, const DeviceConfig& cfg) {
   // colour modes, which is why the brightness control was missing.
   std::string p = "{";
   p += "\"name\":null,";  // entity takes the device name
-  p += "\"uniq_id\":\"" + id + "_light\",";
+  p += "\"uniq_id\":\"" + id + "_rgb\",";
   p += "\"schema\":\"json\",";
   p += "\"avty_t\":\"" + json_escape(t.availability) + "\",";
   p += "\"cmd_t\":\"" + json_escape(t.set_json) + "\",";
@@ -254,6 +266,7 @@ void event_handler(void*, esp_event_base_t, int32_t event_id, void* event_data) 
       esp_mqtt_client_subscribe(ev->client, s_topics.set_mode.c_str(), 0);
       esp_mqtt_client_subscribe(ev->client, s_topics.get_state.c_str(), 0);
       enqueue(s_topics.availability, "online", true);
+      for (const auto& stale : s_topics.stale_discovery) enqueue(stale, "", true);
       enqueue(s_topics.discovery, s_discovery_payload, true);
       publish_state_locked(app_state::led());
       xSemaphoreGive(s_mutex);

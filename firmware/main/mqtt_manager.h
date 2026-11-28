@@ -10,7 +10,9 @@
 //   base/get/state       (any payload) -> republish state
 //   base/state/...       power, color, brightness, mode, json (retained)
 //   base/availability    online | offline (LWT, retained)
-// Home Assistant discovery: homeassistant/light/<device_id>/config
+// Home Assistant discovery (JSON schema): homeassistant/light/<device_id>_rgb/config
+// Older configs (homeassistant/light/<device_id>/config and the Arduino
+// firmware's id) are cleared on every connect.
 
 namespace mqtt_manager {
 

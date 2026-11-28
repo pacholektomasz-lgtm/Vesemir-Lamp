@@ -90,5 +90,7 @@ std::string factory_mac();    // real STA MAC from eFuse, "AA:BB:..."
 std::string effective_mac();  // custom MAC if set, otherwise factory MAC
 std::string default_topic();  // "vesemir/<mac>"
 std::string device_id();      // "vesemir_<mac>"
+// Device id the old Arduino firmware used (byte-reversed MAC), "" if same as device_id()
+std::string legacy_device_id();
 
 }  // namespace app_state
