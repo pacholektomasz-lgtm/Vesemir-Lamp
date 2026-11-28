@@ -3,7 +3,7 @@
 Firmware for the Vesemir lamp: ESP32-S3, 8 × WS2812 LEDs, web UI, MQTT with
 Home Assistant discovery, OTA updates. Built with **ESP-IDF 5.5**.
 
-Full documentation (PL): see the project wiki.
+Full documentation: see the project wiki.
 
 ## Build
 

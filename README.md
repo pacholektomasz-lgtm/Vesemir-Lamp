@@ -1,57 +1,54 @@
 # Vesemir Lamp
 
-Okrągła płytka z ESP32-S3 i ośmioma diodami WS2812B, która zamienia lampę
-w inteligentne światło sterowane przez przeglądarkę, MQTT i Home Assistant.
-Własny projekt PCB (Altium) i własny firmware na ESP-IDF / FreeRTOS.
-
-*A round ESP32-S3 board with eight WS2812B LEDs that turns a lantern into a
-smart light – web UI, MQTT and Home Assistant. Custom PCB (Altium) and
-ESP-IDF / FreeRTOS firmware.*
+A round ESP32-S3 board with eight WS2812B LEDs that turns a lantern into a
+smart light – controlled from a browser, over MQTT and from Home Assistant.
+Custom PCB (Altium) and custom ESP-IDF / FreeRTOS firmware.
 
 <p align="center">
-  <img src="docs/images/lamp.jpg" width="38%" alt="Lampa Vesemir">
-  <img src="docs/images/pcb-assembled-top.jpg" width="58%" alt="Zmontowana płytka">
+  <img src="docs/images/lamp.jpg" width="38%" alt="Vesemir lamp">
+  <img src="docs/images/pcb-assembled-top.jpg" width="58%" alt="Assembled board">
 </p>
 
-**📖 Dokumentacja: [Wiki](../../wiki)**
+**📖 Documentation: [Wiki](../../wiki)**
 
-## Co potrafi
+## Features
 
-- 8 diod WS2812B: kolor RGB, jasność i efekty – ogień, wolny ogień, tęcza,
-  żółta fala, zielony nurt
-- strona WWW w lampie (PL/EN, jasny/ciemny motyw), działa też bez internetu
-- Home Assistant przez MQTT discovery – jasność, kolor i efekty w jednej encji
-- aktualizacja przez sieć (OTA) z automatycznym powrotem do poprzedniej wersji
-- tryb konfiguracji: własna sieć Wi-Fi `esp32-lamp` z portalem przechwytującym
-- wgrywanie po USB-C bez naciskania przycisków (wbudowany USB-Serial-JTAG)
+- 8 × WS2812B LEDs: RGB colour, brightness and effects – fire, slow fire,
+  rainbow, rolling yellow, green flow
+- web UI served by the lamp (English/Polish, light/dark theme), works without
+  internet access
+- Home Assistant via MQTT discovery – brightness, colour and effects in one entity
+- over-the-air updates (OTA) with automatic rollback to the previous version
+- setup mode: own Wi-Fi network `esp32-lamp` with a captive portal
+- flashing over USB-C without pressing any buttons (built-in USB-Serial-JTAG)
 
-## Zawartość repozytorium
+## Repository contents
 
 | Folder | |
 |---|---|
-| [`firmware/`](firmware) | firmware ESP-IDF 5.5 (C++, FreeRTOS) |
-| [`hardware/`](hardware) | projekt Altium: schematy, PCB, BOM, Gerbery, PDF-y |
-| [`docs/images/`](docs/images) | zdjęcia |
+| [`firmware/`](firmware) | ESP-IDF 5.5 firmware (C++, FreeRTOS) |
+| [`hardware/`](hardware) | Altium project: schematics, PCB, BOM, Gerbers, PDFs |
+| [`docs/images/`](docs/images) | photos |
 
-## Szybki start
+## Quick start
 
 ```bash
 cd firmware
 idf.py set-target esp32s3
-idf.py menuconfig        # Vesemir lamp -> Web admin password (wymagane)
+idf.py menuconfig        # Vesemir lamp -> Web admin password (required)
 idf.py -p COM4 flash monitor
 ```
 
-Potem połącz się z siecią `esp32-lamp`, otwórz `http://192.168.0.1` i wybierz
-swoją sieć Wi-Fi. Szczegóły: [Wiki → Pierwsze uruchomienie](../../wiki/Pierwsze-uruchomienie).
+Then connect to the `esp32-lamp` network, open `http://192.168.0.1` and pick
+your Wi-Fi network. Details: [Wiki → Getting started](../../wiki/Getting-Started).
 
-## Sprzęt w skrócie
+## Hardware at a glance
 
 | | |
 |---|---|
-| MCU | ESP32-S3 (QFN56), flash W25Q64 8 MB, kwarc 40 MHz |
-| Zasilanie | USB-C 5 V → PMEG6030 → TPS562201 (3,3 V / 2 A); diody z 5 V |
-| LED | 8 × WS2812B w łańcuchu, DIN na GPIO38 |
-| Złącza | USB-C (zasilanie + USB-Serial-JTAG), P1 UART/BOOT, P2 JTAG |
+| MCU | ESP32-S3 (QFN56), 8 MB W25Q64 flash, 40 MHz crystal |
+| Power | USB-C 5 V → PMEG6030 → TPS562201 (3.3 V / 2 A); LEDs powered from 5 V |
+| LEDs | 8 × WS2812B daisy-chained, DIN on GPIO38 |
+| Connectors | USB-C (power + USB-Serial-JTAG), P1 UART/BOOT, P2 JTAG |
 
-Więcej: [Wiki → Sprzęt](../../wiki/Sprzet).
+More: [Wiki → Hardware](../../wiki/Hardware).
