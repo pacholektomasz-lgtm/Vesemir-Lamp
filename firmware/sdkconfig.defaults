@@ -1,0 +1,31 @@
+CONFIG_IDF_TARGET="esp32s3"
+
+# Flash / partitions (same layout as the Arduino build)
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# OTA: a new image must confirm itself, otherwise the bootloader rolls back
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# HTTP server: browsers send long headers (cookies, Basic auth)
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+CONFIG_HTTPD_MAX_URI_LEN=512
+
+# FreeRTOS
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=6144
+# Default event loop task (sys_evt): our handlers only set flags, but logging
+# through the USB-Serial-JTAG console from other handlers needs headroom.
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
+# The debounced NVS write of the LED state runs in the timer service task
+CONFIG_FREERTOS_TIMER_TASK_STACK_DEPTH=3584
+
+# Core dump to flash (partition "coredump") for post-mortem debugging
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# The lamp is connected through the native USB port (GPIO19/20), so the
+# console (logs + serial commands) runs on USB-Serial-JTAG instead of UART0.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

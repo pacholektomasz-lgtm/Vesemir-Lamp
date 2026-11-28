@@ -1,0 +1,55 @@
+menu "Vesemir lamp"
+
+    config VESEMIR_LED_GPIO
+        int "WS2812 data GPIO"
+        default 38
+
+    config VESEMIR_LED_COUNT
+        int "Number of LEDs"
+        range 1 256
+        default 8
+
+    config VESEMIR_DEFAULT_WIFI_SSID
+        string "Default WiFi SSID (used when nothing is saved in NVS, empty = none)"
+        default ""
+
+    config VESEMIR_DEFAULT_WIFI_PASSWORD
+        string "Default WiFi password"
+        default ""
+
+    config VESEMIR_AP_SSID
+        string "Setup access point SSID"
+        default "esp32-lamp"
+
+    config VESEMIR_AP_PASSWORD
+        string "Setup access point password (min. 8 chars, empty = open AP)"
+        default ""
+
+    config VESEMIR_AP_IP
+        string "Setup access point IP address (/24, also DHCP gateway and DNS)"
+        default "192.168.0.1"
+
+    config VESEMIR_ADMIN_USER
+        string "Web admin user (OTA, WiFi/MQTT/settings)"
+        default "admin"
+
+    config VESEMIR_ADMIN_PASSWORD
+        string "Web admin password (REQUIRED - protects OTA, uploads and settings)"
+        default ""
+        help
+            Password for HTTP Basic auth on /ota, /update, /uploadindex,
+            /savemqtt and /savesettings. There is intentionally no default:
+            the build fails until you set your own password here
+            (idf.py menuconfig -> Vesemir lamp).
+
+    config VESEMIR_STA_CONNECT_TIMEOUT_S
+        int "Seconds without WiFi at boot before the setup AP is started"
+        range 5 600
+        default 30
+
+    config VESEMIR_LED_SAVE_DELAY_MS
+        int "Delay before LED state is written to NVS (debounce, ms)"
+        range 0 60000
+        default 3000
+
+endmenu

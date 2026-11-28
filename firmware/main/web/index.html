@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>%DEVICE_NAME%</title>
+<script>
+// Apply saved theme/language before first paint (no flash)
+try{var th=localStorage.getItem('theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+var lg=localStorage.getItem('lang');document.documentElement.lang=(lg==='en'||lg==='pl')?lg:((navigator.language||'').toLowerCase().indexOf('pl')===0?'pl':'en')}catch(e){}
+</script>
+<style>
+:root{
+  --bg:#faf9f5;--surface:#ffffff;--surface-2:#f4f2ea;--border:#e6e3d8;--border-strong:#d6d2c4;
+  --text:#1f1e1d;--muted:#6f6d66;--accent:#d97757;--accent-hover:#c6613f;--accent-soft:#f6e6dd;
+  --ok:#4d7c4f;--warn:#a8701d;--danger:#b5483a;
+  --radius:14px;--shadow:0 1px 2px rgba(31,30,29,.05),0 4px 16px rgba(31,30,29,.05);
+  --serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#262624;--surface:#30302e;--surface-2:#2b2b29;--border:#3d3d3a;--border-strong:#4a4a46;
+  --text:#f2f0e8;--muted:#a6a39b;--accent:#d97757;--accent-hover:#e08a6c;--accent-soft:#4a3329;
+  --ok:#8fbf8a;--warn:#d9a95c;--danger:#e0826f;
+  --shadow:0 1px 2px rgba(0,0,0,.25),0 4px 16px rgba(0,0,0,.2);color-scheme:dark;
+}}
+:root[data-theme=dark]{
+  --bg:#262624;--surface:#30302e;--surface-2:#2b2b29;--border:#3d3d3a;--border-strong:#4a4a46;
+  --text:#f2f0e8;--muted:#a6a39b;--accent:#d97757;--accent-hover:#e08a6c;--accent-soft:#4a3329;
+  --ok:#8fbf8a;--warn:#d9a95c;--danger:#e0826f;
+  --shadow:0 1px 2px rgba(0,0,0,.25),0 4px 16px rgba(0,0,0,.2);color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);transition:background .2s,color .2s}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0}
+h1{font-size:30px;line-height:1.15;overflow-wrap:anywhere}
+h2{font-size:21px;margin-bottom:4px}
+.sub{color:var(--muted);font-size:13px}
+.topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:999px;padding:2px;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:500;padding:4px 11px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.seg button.on{background:var(--accent-soft);color:var(--text)}
+.seg svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--muted)}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--border-strong)}
+.chip.ok i{background:var(--ok)}.chip.warn i{background:var(--warn)}
+.chip b{font-weight:500;color:var(--text)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 12px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
+nav button:hover{color:var(--text)}
+nav button.active{color:var(--text);border-bottom-color:var(--accent)}
+section{display:none}section.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card>.sub:first-of-type{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:500;margin:14px 0 6px}
+input[type=text],input[type=password],input[type=number],select{width:100%;height:42px;padding:0 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input.dirty{border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center}
+.row>input{flex:1}
+.hint{color:var(--muted);font-size:12.5px;margin-top:6px}
+.check{display:flex;align-items:center;gap:8px;font-weight:400;margin-top:12px}
+.check input{width:16px;height:16px;accent-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:10px;border:1px solid transparent;font:inherit;font-weight:500;font-size:14px;cursor:pointer;transition:background .15s,border-color .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.ghost{background:var(--surface);border-color:var(--border-strong);color:var(--text)}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.block{width:100%;margin-top:16px}
+.btn:disabled{opacity:.6;cursor:default}
+.power{min-width:104px;height:44px;border-radius:999px}
+.power.off{background:var(--surface);color:var(--muted);border-color:var(--border-strong)}
+.lamp{display:flex;gap:18px;align-items:center}
+.orb{flex:0 0 auto;width:92px;height:92px;border-radius:50%;background:#000;border:1px solid var(--border);transition:background .25s,box-shadow .25s}
+.lampinfo{flex:1;min-width:0}
+.lampinfo .big{font-family:var(--serif);font-size:22px}
+.slider{display:grid;grid-template-columns:86px 1fr 40px;align-items:center;gap:10px;margin-top:10px}
+.slider span{font-size:13px;color:var(--muted)}
+.slider output{font-family:var(--mono);font-size:13px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--track,var(--border))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--track,var(--border))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+#r_range{--track:linear-gradient(90deg,#000,#f00)}#g_range{--track:linear-gradient(90deg,#000,#0f0)}#b_range{--track:linear-gradient(90deg,#000,#00f)}
+#brightness_range{--track:linear-gradient(90deg,#3a3a38,#f4e4b8)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sw{width:38px;height:38px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);cursor:pointer;transition:transform .1s}
+.sw:hover{transform:scale(1.08)}
+.picker{width:38px;height:38px;border-radius:50%;margin:0;overflow:hidden;cursor:pointer;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);box-shadow:0 0 0 1px var(--border-strong)}
+.picker input{opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.effects{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.fx{height:44px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-size:13.5px;cursor:pointer}
+.fx:hover{background:var(--surface-2)}
+.fx.active{border-color:var(--accent);background:var(--accent-soft);font-weight:500}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13.5px;margin:10px 0 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.code{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto;white-space:pre;color:var(--muted);margin-top:10px}
+.progress{height:6px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-top:12px}
+.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.file{display:flex;align-items:center;gap:10px;border:1px dashed var(--border-strong);border-radius:10px;padding:12px;cursor:pointer;color:var(--muted);font-size:13.5px;font-weight:400}
+.file input{display:none}
+.file:hover{background:var(--surface-2)}
+a{color:var(--accent)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13.5px;max-width:calc(100% - 32px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--danger);color:#fff}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
+@media(max-width:520px){h1{font-size:25px}.effects{grid-template-columns:repeat(2,1fr)}.slider{grid-template-columns:72px 1fr 34px}.orb{width:72px;height:72px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="seg" role="group" aria-label="Language">
+      <button data-lang="pl">PL</button><button data-lang="en">EN</button>
+    </div>
+    <div class="seg" role="group" aria-label="Theme">
+      <button data-theme="light" data-i18n-title="themeLight"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-i18n="light">Jasny</span></button>
+      <button data-theme="dark" data-i18n-title="themeDark"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span data-i18n="dark">Ciemny</span></button>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1 id="pageTitle">%DEVICE_NAME%</h1>
+      <div class="sub" data-i18n="lampSub">Lampa Vesemir</div>
+    </div>
+    <button id="powerBtn" class="btn primary power" onclick="toggleLed()">…</button>
+  </header>
+
+  <div class="chips">
+    <span id="liveChip" class="chip warn"><i></i>…</span>
+    <span id="wifiChip" class="chip"><i></i>Wi-Fi</span>
+    <span id="mqttChip" class="chip"><i></i>MQTT</span>
+    <span class="chip">IP <b id="ipText">—</b></span>
+  </div>
+
+  <nav>
+    <button class="active" data-tab="light" data-i18n="tabLight">Światło</button>
+    <button data-tab="wifi">Wi-Fi</button>
+    <button data-tab="mqtt">MQTT</button>
+    <button data-tab="device" data-i18n="tabDevice">Urządzenie</button>
+    <button data-tab="update" data-i18n="tabUpdate">Aktualizacja</button>
+  </nav>
+
+  <!-- LIGHT -->
+  <section id="light" class="active">
+    <div class="card">
+      <div class="lamp">
+        <div id="orb" class="orb" style="background:rgb(%PR%,%PG%,%PB%)"></div>
+        <div class="lampinfo">
+          <div class="big" id="modeText">…</div>
+          <div class="sub" id="rgbText">RGB %R%, %G%, %B%</div>
+        </div>
+      </div>
+      <input id="led_enabled" type="hidden" value="%LED_ENABLED_VALUE%">
+      <div class="slider"><span data-i18n="red">Czerwony</span><input id="r_range" type="range" min="0" max="255" value="%R%"><output id="r_out">%R%</output></div>
+      <div class="slider"><span data-i18n="green">Zielony</span><input id="g_range" type="range" min="0" max="255" value="%G%"><output id="g_out">%G%</output></div>
+      <div class="slider"><span data-i18n="blue">Niebieski</span><input id="b_range" type="range" min="0" max="255" value="%B%"><output id="b_out">%B%</output></div>
+      <div class="slider"><span data-i18n="brightness">Jasność</span><input id="brightness_range" type="range" min="0" max="255" value="%BRIGHT%"><output id="brightness_out">%BRIGHT%</output></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="colors">Kolory</h2>
+      <div class="swatches">
+        <button class="sw" style="background:#ff7814" data-i18n-title="cWarm" onclick="preset(255,120,20)"></button>
+        <button class="sw" style="background:#ff0000" data-i18n-title="cRed" onclick="preset(255,0,0)"></button>
+        <button class="sw" style="background:#ff5a00" data-i18n-title="cOrange" onclick="preset(255,90,0)"></button>
+        <button class="sw" style="background:#ffc800" data-i18n-title="cYellow" onclick="preset(255,200,0)"></button>
+        <button class="sw" style="background:#00ff00" data-i18n-title="cGreen" onclick="preset(0,255,0)"></button>
+        <button class="sw" style="background:#005aff" data-i18n-title="cBlue" onclick="preset(0,90,255)"></button>
+        <button class="sw" style="background:#ff1493" data-i18n-title="cPink" onclick="preset(255,20,147)"></button>
+        <button class="sw" style="background:#ffffff" data-i18n-title="cWhite" onclick="preset(255,255,255)"></button>
+        <label class="picker" data-i18n-title="cCustom"><input type="color" id="colorPick" value="#ff7814"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="effects">Efekty</h2>
+      <div class="effects">
+        <button class="fx" data-mode="STATIC" data-i18n="STATIC">Stały</button>
+        <button class="fx" data-mode="FIRE" data-i18n="FIRE">Ogień</button>
+        <button class="fx" data-mode="SLOW_FIRE" data-i18n="SLOW_FIRE">Wolny ogień</button>
+        <button class="fx" data-mode="RAINBOW" data-i18n="RAINBOW">Tęcza</button>
+        <button class="fx" data-mode="ROLLING_YELLOW" data-i18n="ROLLING_YELLOW">Żółta fala</button>
+        <button class="fx" data-mode="RANDOM_GREEN" data-i18n="RANDOM_GREEN">Zielony nurt</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WIFI -->
+  <section id="wifi">
+    <form class="card" data-form="wifi" onsubmit="submitForm(event,'/savewifi')">
+      <h2>Wi-Fi</h2>
+      <div class="sub" data-i18n="wifiSub">Po zapisaniu lampa uruchomi się ponownie i połączy z wybraną siecią.</div>
+      <label for="ssid_select" data-i18n="nearby">Sieci w pobliżu</label>
+      <select id="ssid_select" onchange="if(this.value){byId('ssid').value=this.value;markDirty(byId('ssid'))}"><option value="" data-i18n="choose">— wybierz —</option>%WIFI_OPTIONS%</select>
+      <label for="ssid" data-i18n="ssid">Nazwa sieci (SSID)</label>
+      <input id="ssid" name="ssid" type="text" value="%SSID%" autocomplete="off">
+      <label for="pass" data-i18n="password">Hasło</label>
+      <div class="row">
+        <input id="pass" name="pass" type="password" data-i18n-ph="wifiPassPh" autocomplete="new-password">
+        <button type="button" class="btn ghost" onclick="togglePass('pass',this)" data-i18n="show">Pokaż</button>
+      </div>
+      <button class="btn primary block" type="submit" data-i18n="saveConnect">Zapisz i połącz</button>
+    </form>
+  </section>
+
+  <!-- MQTT -->
+  <section id="mqtt">
+    <form class="card" data-form="mqtt" onsubmit="submitForm(event,'/savemqtt')">
+      <h2>MQTT</h2>
+      <div class="sub" data-i18n="mqttSub">Home Assistant wykryje lampę automatycznie (MQTT discovery).</div>
+      <label for="mqtt_server" data-i18n="server">Serwer</label>
+      <input id="mqtt_server" name="mqtt_server" type="text" value="%MQTT_SERVER%" placeholder="192.168.1.10">
+      <label for="mqtt_port">Port</label>
+      <input id="mqtt_port" name="mqtt_port" type="number" min="1" max="65535" value="%MQTT_PORT%">
+      <label for="mqtt_topic" data-i18n="topic">Temat bazowy</label>
+      <input id="mqtt_topic" name="mqtt_topic" type="text" value="%MQTT_TOPIC%">
+      <label for="mqtt_user" data-i18n="user">Użytkownik</label>
+      <input id="mqtt_user" name="mqtt_user" type="text" value="%MQTT_USER%" autocomplete="off">
+      <label for="mqtt_password" data-i18n="password">Hasło</label>
+      <div class="row">
+        <input id="mqtt_password" name="mqtt_password" type="password" data-i18n-ph="keepPh" autocomplete="new-password">
+        <button type="button" class="btn ghost" onclick="togglePass('mqtt_password',this)" data-i18n="show">Pokaż</button>
+      </div>
+      <label class="check"><input type="checkbox" name="mqtt_password_clear" value="1"><span data-i18n="clearPass">Usuń zapisane hasło</span></label>
+      <button class="btn primary block" type="submit" data-i18n="save">Zapisz</button>
+    </form>
+    <div class="card">
+      <h2 data-i18n="topics">Tematy</h2>
+      <div class="code">%MQTT_TOPIC%/set               JSON (Home Assistant)
+%MQTT_TOPIC%/set/power         ON | OFF
+%MQTT_TOPIC%/set/color         R,G,B
+%MQTT_TOPIC%/set/brightness    0-255
+%MQTT_TOPIC%/set/mode          STATIC | FIRE | SLOW_FIRE | RAINBOW | ROLLING_YELLOW | RANDOM_GREEN
+%MQTT_TOPIC%/state/json        JSON state
+%MQTT_TOPIC%/availability      online | offline</div>
+    </div>
+  </section>
+
+  <!-- DEVICE -->
+  <section id="device">
+    <form class="card" data-form="device" onsubmit="submitForm(event,'/savesettings')">
+      <h2 data-i18n="tabDevice">Urządzenie</h2>
+      <div class="sub" data-i18n="restartSub">Po zapisaniu lampa uruchomi się ponownie.</div>
+      <label for="device_name" data-i18n="name">Nazwa</label>
+      <input id="device_name" name="device_name" type="text" value="%DEVICE_NAME%">
+      <label for="mqtt_device_name" data-i18n="mqttName">Nazwa MQTT (client ID)</label>
+      <input id="mqtt_device_name" name="mqtt_device_name" type="text" value="%MQTT_DEVICE_NAME%">
+      <label for="ha_device_name" data-i18n="haName">Nazwa w Home Assistant</label>
+      <input id="ha_device_name" name="ha_device_name" type="text" value="%HA_DEVICE_NAME%">
+      <label for="custom_mac" data-i18n="customMac">Własny adres MAC</label>
+      <input id="custom_mac" name="custom_mac" type="text" value="%CUSTOM_MAC%" data-i18n-ph="macPh">
+      <div class="hint"><span data-i18n="factoryMac">Fabryczny MAC</span>: <span id="factoryMac">%FACTORY_MAC%</span></div>
+      <button class="btn primary block" type="submit" data-i18n="save">Zapisz</button>
+    </form>
+    <div class="card">
+      <h2 data-i18n="info">Informacje</h2>
+      <dl class="kv">
+        <dt>MAC</dt><dd id="infoMac">—</dd>
+        <dt data-i18n="signal">Sygnał</dt><dd id="infoRssi">—</dd>
+        <dt>Firmware</dt><dd id="infoBuild">%BUILD_DATE_TIME%</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- UPDATE -->
+  <section id="update">
+    <div class="card">
+      <h2>Firmware</h2>
+      <div class="sub" data-i18n="fwSub">Plik build/VesemirIDF.bin. Jeśli nowa wersja nie wystartuje, lampa wróci do poprzedniej.</div>
+      <label class="file"><input id="firmware" type="file" accept=".bin" onchange="fileName(this)"><span data-i18n="pickBin">Wybierz plik .bin…</span></label>
+      <div class="progress"><div id="fwBar" class="bar"></div></div>
+      <button class="btn primary block" onclick="upload('firmware','/update','fwBar')" data-i18n="uploadFw">Wgraj firmware</button>
+    </div>
+    <div class="card">
+      <h2 data-i18n="webUi">Interfejs WWW</h2>
+      <div class="sub"><span data-i18n="webSub">Zastępuje tę stronę własnym plikiem index.html. Zapasowa strona:</span> <a href="/ota">/ota</a></div>
+      <label class="file"><input id="webfile" type="file" accept=".html" onchange="fileName(this)"><span data-i18n="pickHtml">Wybierz plik .html…</span></label>
+      <div class="progress"><div id="webBar" class="bar"></div></div>
+      <button class="btn ghost block" onclick="upload('webfile','/uploadindex','webBar')" data-i18n="uploadWeb">Wgraj index.html</button>
+    </div>
+  </section>
+
+  <footer id="footer">%BUILD_DATE_TIME%</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+const byId=id=>document.getElementById(id);
+const I18N={
+pl:{lampSub:'Lampa Vesemir',tabLight:'Światło',tabDevice:'Urządzenie',tabUpdate:'Aktualizacja',light:'Jasny',dark:'Ciemny',themeLight:'Motyw jasny',themeDark:'Motyw ciemny',
+red:'Czerwony',green:'Zielony',blue:'Niebieski',brightness:'Jasność',colors:'Kolory',effects:'Efekty',
+cWarm:'Ciepły',cRed:'Czerwony',cOrange:'Pomarańczowy',cYellow:'Żółty',cGreen:'Zielony',cBlue:'Niebieski',cPink:'Różowy',cWhite:'Biały',cCustom:'Własny kolor',
+STATIC:'Stały',FIRE:'Ogień',SLOW_FIRE:'Wolny ogień',RAINBOW:'Tęcza',ROLLING_YELLOW:'Żółta fala',RANDOM_GREEN:'Zielony nurt',
+wifiSub:'Po zapisaniu lampa uruchomi się ponownie i połączy z wybraną siecią.',nearby:'Sieci w pobliżu',choose:'— wybierz —',ssid:'Nazwa sieci (SSID)',password:'Hasło',
+wifiPassPh:'Puste = bez zmian dla tej sieci',show:'Pokaż',hide:'Ukryj',saveConnect:'Zapisz i połącz',
+mqttSub:'Home Assistant wykryje lampę automatycznie (MQTT discovery).',server:'Serwer',topic:'Temat bazowy',user:'Użytkownik',keepPh:'Puste = bez zmian',clearPass:'Usuń zapisane hasło',save:'Zapisz',topics:'Tematy',
+restartSub:'Po zapisaniu lampa uruchomi się ponownie.',name:'Nazwa',mqttName:'Nazwa MQTT (client ID)',haName:'Nazwa w Home Assistant',customMac:'Własny adres MAC',macPh:'Puste = fabryczny',factoryMac:'Fabryczny MAC',
+info:'Informacje',signal:'Sygnał',fwSub:'Plik build/VesemirIDF.bin. Jeśli nowa wersja nie wystartuje, lampa wróci do poprzedniej.',pickBin:'Wybierz plik .bin…',uploadFw:'Wgraj firmware',
+webUi:'Interfejs WWW',webSub:'Zastępuje tę stronę własnym plikiem index.html. Zapasowa strona:',pickHtml:'Wybierz plik .html…',uploadWeb:'Wgraj index.html',
+on:'Włączona',off:'Wyłączona',online:'Online',offline:'Brak połączenia',connecting:'Łączenie…',apMode:'Tryb konfiguracji',wifiOff:'Wi-Fi rozłączone',mqttOff:'MQTT offline',
+noConn:'Brak połączenia z lampą',needAuth:'Wymagane logowanie administratora',pickFirst:'Najpierw wybierz plik',uploadAbort:'Wysyłanie przerwane',done:'Gotowe',failed:'Błąd',lampOff:'Wyłączona'},
+en:{lampSub:'Vesemir lamp',tabLight:'Light',tabDevice:'Device',tabUpdate:'Update',light:'Light',dark:'Dark',themeLight:'Light theme',themeDark:'Dark theme',
+red:'Red',green:'Green',blue:'Blue',brightness:'Brightness',colors:'Colours',effects:'Effects',
+cWarm:'Warm',cRed:'Red',cOrange:'Orange',cYellow:'Yellow',cGreen:'Green',cBlue:'Blue',cPink:'Pink',cWhite:'White',cCustom:'Custom colour',
+STATIC:'Static',FIRE:'Fire',SLOW_FIRE:'Slow fire',RAINBOW:'Rainbow',ROLLING_YELLOW:'Rolling yellow',RANDOM_GREEN:'Green flow',
+wifiSub:'After saving, the lamp restarts and joins the selected network.',nearby:'Nearby networks',choose:'— choose —',ssid:'Network name (SSID)',password:'Password',
+wifiPassPh:'Empty = keep for this network',show:'Show',hide:'Hide',saveConnect:'Save and connect',
+mqttSub:'Home Assistant finds the lamp automatically (MQTT discovery).',server:'Server',topic:'Base topic',user:'User',keepPh:'Empty = unchanged',clearPass:'Remove stored password',save:'Save',topics:'Topics',
+restartSub:'The lamp restarts after saving.',name:'Name',mqttName:'MQTT name (client ID)',haName:'Home Assistant name',customMac:'Custom MAC address',macPh:'Empty = factory',factoryMac:'Factory MAC',
+info:'Information',signal:'Signal',fwSub:'File build/VesemirIDF.bin. If the new version does not start, the lamp returns to the previous one.',pickBin:'Choose a .bin file…',uploadFw:'Upload firmware',
+webUi:'Web interface',webSub:'Replaces this page with your own index.html. Fallback page:',pickHtml:'Choose an .html file…',uploadWeb:'Upload index.html',
+on:'On',off:'Off',online:'Online',offline:'Offline',connecting:'Connecting…',apMode:'Setup mode',wifiOff:'Wi-Fi disconnected',mqttOff:'MQTT offline',
+noConn:'Cannot reach the lamp',needAuth:'Admin login required',pickFirst:'Choose a file first',uploadAbort:'Upload interrupted',done:'Done',failed:'Failed',lampOff:'Off'}
+};
+let lang=document.documentElement.lang==='en'?'en':'pl';
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.pl[k]||k;
+let state=null,ledTimer=null,ledBusyUntil=0,toastTimer=null,curMode='%MODE_NAME%';
+
+function applyLang(l){
+  lang=l;document.documentElement.lang=l;
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=t(e.dataset.i18nTitle));
+  document.querySelectorAll('.seg [data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+  document.querySelectorAll('.row .btn.ghost').forEach(b=>{const i=b.previousElementSibling;b.textContent=i&&i.type==='text'?t('hide'):t('show')});
+  setPower(byId('led_enabled').value==='1');
+  if(state)apply(state,true);else paintFromSliders();
+}
+function currentTheme(){const d=document.documentElement.dataset.theme;return d||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function applyTheme(th,save){if(th)document.documentElement.dataset.theme=th;document.querySelectorAll('.seg [data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===currentTheme()));if(save)try{localStorage.setItem('theme',th)}catch(e){}}
+document.querySelectorAll('.seg [data-lang]').forEach(b=>b.onclick=()=>{applyLang(b.dataset.lang);try{localStorage.setItem('lang',b.dataset.lang)}catch(e){}});
+document.querySelectorAll('.seg [data-theme]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.theme,true));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(null,false));
+
+function toast(msg,err){const el=byId('toast');el.textContent=msg;el.className='show'+(err?' err':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',3200)}
+function post(url,data){return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data||{})})}
+
+// ---- tabs
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));
+  try{localStorage.setItem('tab',b.dataset.tab)}catch(e){}
+}));
+try{const tb=localStorage.getItem('tab');const b=tb&&document.querySelector('nav button[data-tab="'+tb+'"]');if(b)b.click()}catch(e){}
+
+// ---- forms: a field the user touched is never overwritten by the live refresh
+function markDirty(el){el.classList.add('dirty');el.dataset.dirty='1'}
+document.querySelectorAll('form[data-form] input,form[data-form] select').forEach(el=>el.addEventListener('input',()=>markDirty(el)));
+function setField(id,value){const el=byId(id);if(!el||el.dataset.dirty||document.activeElement===el||value===undefined||value===null)return;el.value=value}
+function clearDirty(form){form.querySelectorAll('.dirty').forEach(el=>{el.classList.remove('dirty');delete el.dataset.dirty})}
+async function submitForm(e,url){
+  e.preventDefault();const form=e.target,btn=form.querySelector('button[type=submit]');btn.disabled=true;
+  try{const r=await post(url,new FormData(form));const txt=await r.text();
+    if(r.ok){clearDirty(form);form.querySelectorAll('input[type=password]').forEach(p=>p.value='');form.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);toast(txt)}
+    else toast(r.status===401?t('needAuth'):txt,true);
+  }catch(err){toast(t('noConn'),true)}
+  btn.disabled=false;
+}
+function togglePass(id,btn){const x=byId(id);x.type=x.type==='password'?'text':'password';btn.textContent=x.type==='password'?t('show'):t('hide')}
+
+// ---- light
+const clamp=v=>Math.max(0,Math.min(255,parseInt(v,10)||0));
+const hex=(r,g,b)=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+function paint(r,g,b,br,on,mode){
+  const k=on?br/255:0,pr=Math.round(r*k),pg=Math.round(g*k),pb=Math.round(b*k);
+  const orb=byId('orb');orb.style.background='rgb('+pr+','+pg+','+pb+')';
+  orb.style.boxShadow=on&&br>0?'0 0 '+(18+br/6)+'px rgba('+r+','+g+','+b+','+(0.25+br/600)+')':'none';
+  byId('rgbText').textContent='RGB '+r+', '+g+', '+b+' · '+t('brightness').toLowerCase()+' '+br;
+  byId('modeText').textContent=on?t(mode||'STATIC'):t('lampOff');
+}
+function sliders(){return{r:clamp(byId('r_range').value),g:clamp(byId('g_range').value),b:clamp(byId('b_range').value),brightness:clamp(byId('brightness_range').value)}}
+function paintFromSliders(){const s=sliders();paint(s.r,s.g,s.b,s.brightness,byId('led_enabled').value==='1',curMode)}
+function setSliders(s){['r','g','b','brightness'].forEach(k=>{byId(k+'_range').value=s[k];byId(k+'_out').textContent=s[k]});byId('colorPick').value=hex(s.r,s.g,s.b)}
+function sendLed(){const s=sliders();post('/saveled',{r:s.r,g:s.g,b:s.b,brightness:s.brightness,led_enabled:'1'}).catch(()=>toast(t('noConn'),true))}
+['r','g','b','brightness'].forEach(k=>byId(k+'_range').addEventListener('input',()=>{
+  const s=sliders();byId(k+'_out').textContent=s[k];byId('colorPick').value=hex(s.r,s.g,s.b);
+  setPower(true);setMode('STATIC');paint(s.r,s.g,s.b,s.brightness,true,'STATIC');
+  ledBusyUntil=Date.now()+2500;clearTimeout(ledTimer);ledTimer=setTimeout(sendLed,180);
+}));
+byId('colorPick').addEventListener('input',e=>{const v=e.target.value;setSliders({r:parseInt(v.substr(1,2),16),g:parseInt(v.substr(3,2),16),b:parseInt(v.substr(5,2),16),brightness:sliders().brightness});byId('r_range').dispatchEvent(new Event('input'))});
+async function preset(r,g,b){const br=sliders().brightness;setSliders({r,g,b,brightness:br});setPower(true);setMode('STATIC');paint(r,g,b,br,true,'STATIC');ledBusyUntil=Date.now()+2000;
+  try{await post('/preset',{r,g,b})}catch(e){toast(t('noConn'),true)}}
+function setMode(m){curMode=m;document.querySelectorAll('.fx').forEach(b=>b.classList.toggle('active',b.dataset.mode===m))}
+document.querySelectorAll('.fx').forEach(b=>b.onclick=async()=>{setMode(b.dataset.mode);setPower(true);paintFromSliders();ledBusyUntil=Date.now()+2000;
+  try{await post('/setmode',{mode:b.dataset.mode})}catch(e){toast(t('noConn'),true)}});
+function setPower(on){const p=byId('powerBtn');p.textContent=on?t('on'):t('off');p.classList.toggle('off',!on);byId('led_enabled').value=on?'1':'0'}
+async function toggleLed(){const on=byId('led_enabled').value!=='1';setPower(on);paintFromSliders();ledBusyUntil=Date.now()+2000;
+  try{await post('/toggleled');refresh()}catch(e){toast(t('noConn'),true)}}
+
+// ---- uploads
+function fileName(input){input.nextElementSibling.textContent=input.files.length?input.files[0].name:t(input.accept==='.bin'?'pickBin':'pickHtml')}
+function upload(inputId,url,barId){
+  const f=byId(inputId).files[0],bar=byId(barId);if(!f){toast(t('pickFirst'),true);return}
+  const xhr=new XMLHttpRequest();xhr.open('POST',url,true);xhr.setRequestHeader('Content-Type','application/octet-stream');
+  xhr.upload.onprogress=e=>{if(e.lengthComputable)bar.style.width=Math.round(e.loaded*100/e.total)+'%'};
+  xhr.onload=()=>{const ok=xhr.status>=200&&xhr.status<300;toast(xhr.status===401?t('needAuth'):(xhr.responseText||t(ok?'done':'failed')),!ok);if(!ok)bar.style.width='0'};
+  xhr.onerror=()=>{toast(t('uploadAbort'),true);bar.style.width='0'};
+  xhr.send(f);
+}
+
+// ---- live state
+function chip(id,cls,text){const c=byId(id);c.className='chip'+(cls?' '+cls:'');c.innerHTML='<i></i>';c.appendChild(document.createTextNode(text))}
+function apply(s,force){
+  state=s;
+  if(force||Date.now()>ledBusyUntil){setPower(s.power);setMode(s.mode);setSliders(s);paint(s.r,s.g,s.b,s.brightness,s.power,s.mode)}
+  chip('liveChip','ok',t('online'));
+  chip('wifiChip',s.wifiConnected||s.apMode?'ok':'warn',s.apMode?t('apMode'):(s.wifiConnected?'Wi-Fi '+s.rssi+' dBm':t('wifiOff')));
+  chip('mqttChip',s.mqttConnected?'ok':'',s.mqttConnected?'MQTT':t('mqttOff'));
+  byId('ipText').textContent=s.ip||'—';
+  if(s.deviceName){byId('pageTitle').textContent=s.deviceName;document.title=s.deviceName}
+  setField('device_name',s.deviceName);setField('mqtt_device_name',s.mqttDeviceName);setField('ha_device_name',s.haDeviceName);setField('custom_mac',s.customMac);
+  byId('factoryMac').textContent=s.factoryMac;byId('infoMac').textContent=s.mac;
+  byId('infoRssi').textContent=s.wifiConnected?s.rssi+' dBm':'—';byId('infoBuild').textContent=s.build;byId('footer').textContent=s.build;
+}
+async function refresh(){
+  try{const r=await fetch('/state',{cache:'no-store'});if(!r.ok)throw 0;apply(await r.json())}
+  catch(e){chip('liveChip','warn',t('offline'))}
+}
+setMode(curMode);applyTheme(null,false);applyLang(lang);chip('liveChip','warn',t('connecting'));
+refresh();setInterval(()=>{if(!document.hidden)refresh()},2000);
+</script>
+</body>
+</html>

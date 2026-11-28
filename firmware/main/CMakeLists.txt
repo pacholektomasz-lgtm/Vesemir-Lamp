@@ -1,0 +1,35 @@
+idf_component_register(
+    SRCS
+        "main.cpp"
+        "app_state.cpp"
+        "storage.cpp"
+        "util.cpp"
+        "ws2812.cpp"
+        "led_control.cpp"
+        "wifi_manager.cpp"
+        "mqtt_manager.cpp"
+        "web_server.cpp"
+        "console.cpp"
+        "captive_dns.cpp"
+    INCLUDE_DIRS "."
+    EMBED_TXTFILES
+        "web/index.html"
+        "web/ota.html"
+    PRIV_REQUIRES
+        nvs_flash
+        esp_wifi
+        esp_netif
+        lwip
+        esp_event
+        esp_http_server
+        esp_timer
+        mqtt
+        json
+        app_update
+        spiffs
+        vfs
+        mbedtls
+        esp_driver_rmt
+        esp_driver_uart
+        esp_driver_usb_serial_jtag
+)

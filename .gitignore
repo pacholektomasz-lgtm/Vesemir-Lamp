@@ -1,0 +1,20 @@
+# ESP-IDF build output and local configuration (may contain passwords)
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+firmware/dependencies.lock
+*.log
+
+# Local AI / editor tooling
+CLAUDE.md
+.claude/
+
+# Altium temporary / cache files
+hardware/__Previews/
+hardware/History/
+hardware/Project Logs*/
+hardware/Project Outputs*/
+*.SchDocPreview
+*.PcbDocPreview
+~$*

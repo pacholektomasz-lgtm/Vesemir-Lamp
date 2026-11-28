@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vesemir OTA</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f3f4f6;margin:0;padding:20px}
+.wrap{max-width:680px;margin:auto}
+.card{background:#fff;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+input,button{width:100%;box-sizing:border-box;margin-top:8px;margin-bottom:12px;padding:10px}
+button{background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer}
+.small{font-size:13px;color:#666;line-height:1.4}
+.status{font-size:13px;margin-top:8px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<h1>Vesemir OTA</h1>
+<div class="small">This page is built into the firmware, so it works even if the uploaded index.html is old or broken.</div>
+</div>
+<div class="card">
+<h2>Firmware OTA</h2>
+<form id="fwForm">
+<input id="firmware" type="file" accept=".bin,application/octet-stream">
+<button type="submit">Upload firmware</button>
+</form>
+<div id="fwStatus" class="status"></div>
+<div class="small">Use build/VesemirIDF.bin. If the new firmware does not start correctly, the bootloader returns to the previous one.</div>
+</div>
+<div class="card">
+<h2>Upload Web UI</h2>
+<form id="webForm">
+<input id="webfile" type="file" accept=".html,text/html">
+<button type="submit">Upload index.html</button>
+</form>
+<div id="webStatus" class="status"></div>
+</div>
+</div>
+<script>
+function upload(url,inputId,statusId){
+  var input=document.getElementById(inputId),status=document.getElementById(statusId);
+  if(!input.files.length){status.textContent='Select a file first.';return}
+  var xhr=new XMLHttpRequest();
+  xhr.open('POST',url,true);
+  xhr.setRequestHeader('Content-Type','application/octet-stream');
+  xhr.upload.onprogress=function(e){if(e.lengthComputable)status.textContent='Uploading: '+Math.round(e.loaded*100/e.total)+' pct'};
+  xhr.onload=function(){status.textContent=xhr.responseText||(xhr.status>=200&&xhr.status<300?'OK':'Failed')};
+  xhr.onerror=function(){status.textContent='Upload failed.'};
+  xhr.send(input.files[0]);
+}
+document.getElementById('fwForm').addEventListener('submit',function(e){e.preventDefault();upload('/update','firmware','fwStatus')});
+document.getElementById('webForm').addEventListener('submit',function(e){e.preventDefault();upload('/uploadindex','webfile','webStatus')});
+</script>
+</body>
+</html>
