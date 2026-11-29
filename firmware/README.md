@@ -46,6 +46,53 @@ firmware with:
 python -m esptool --chip esp32s3 -p COM4 --before no_reset --after hard_reset run
 ```
 
+## Block diagram
+
+```mermaid
+flowchart LR
+  subgraph EXT["Outside world"]
+    BROWSER["Browser / phone"]
+    BROKER["MQTT broker<br/>⇄ Home Assistant"]
+    PC["PC on USB-C<br/>idf.py / terminal"]
+  end
+
+  subgraph IN["Input tasks"]
+    HTTPD["<b>httpd</b><br/>web_server<br/>web UI · REST · OTA"]
+    MQTT["<b>mqtt_task</b><br/>mqtt_manager<br/>commands · HA discovery"]
+    CONSOLE["<b>console</b><br/>serial commands"]
+  end
+
+  STATE{{"<b>app_state</b><br/>LedState + DeviceConfig<br/>FreeRTOS mutex"}}
+
+  subgraph OUT["Output tasks"]
+    LED["<b>led</b><br/>led_control<br/>effects · blinks · restart"]
+    TMR["<b>Tmr Svc</b><br/>save 3 s after<br/>the last change"]
+  end
+
+  subgraph HW["ESP32-S3 hardware"]
+    LEDS["RMT → 8 × WS2812B<br/>GPIO38"]
+    FLASH[("Flash<br/>NVS · SPIFFS · app0/app1")]
+  end
+
+  BROWSER -- "HTTP" --> HTTPD
+  BROKER -- "set/…" --> MQTT
+  PC -- "commands" --> CONSOLE
+
+  HTTPD -- "update_led()" --> STATE
+  MQTT -- "update_led()" --> STATE
+  CONSOLE -- "update_led()" --> STATE
+
+  STATE -- "queue msg" --> LED
+  STATE -- "xTimerReset" --> TMR
+  STATE -. "listener: publish state/…" .-> MQTT
+
+  LED --> LEDS
+  TMR -- "storage: NVS" --> FLASH
+  HTTPD -. "OTA image" .-> FLASH
+```
+
+More diagrams (network side, slider sequence, Wi-Fi states): [Wiki → Firmware architecture](https://github.com/pacholektomasz-lgtm/Vesemir-Lamp/wiki/Firmware-Architecture).
+
 ## Tasks
 
 | Task | Core | Prio | Role |
